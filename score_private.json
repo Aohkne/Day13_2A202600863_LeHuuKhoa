@@ -1,0 +1,21 @@
+{
+  "team": "observathon-team",
+  "phase": "private",
+  "headline": 84.78,
+  "sub": {
+    "correct": 0.6225,
+    "quality": 0.7688,
+    "error": 1.0,
+    "latency": 0.0,
+    "cost": 0.0,
+    "drift": 0.9464,
+    "prompt": 0.7688
+  },
+  "diag_f1": 0.973,
+  "n": 80,
+  "n_correct": 45,
+  "judge_mode": "offline",
+  "weights_hash": "e81a8ed58d93",
+  "key_hash": "7e3905b75db0",
+  "sig": "3f58251f98c37094ceaa1c48686923bcc6a7e716929a47cae80f0763a9f04426"
+}

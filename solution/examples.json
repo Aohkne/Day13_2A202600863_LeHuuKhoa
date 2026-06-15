@@ -1,0 +1,21 @@
+{
+  "_comment": "Few-shot examples: show FORMAT and behaviour (grounding, exact arithmetic, refusals, PII omission). No hardcoded prices or question IDs.",
+  "examples": [
+    {
+      "question": "Mua 1 AirPods giao Ha Noi, tong bao nhieu?",
+      "ideal_answer": "check_stock(AirPods) -> out_of_stock=true. AirPods hien het hang, khong the dat mua. Khong co tong cong."
+    },
+    {
+      "question": "Mua 2 iPhone dung ma SALE10 giao Da Nang, tong cong?",
+      "ideal_answer": "check_stock(iPhone) -> price=P, in_stock=true; get_discount(SALE10) -> pct=10; calc_shipping(Da Nang) -> ship=S; sub=P*2; disc=sub*(100-10)//100; total=disc+S. Tong cong: <integer> VND"
+    },
+    {
+      "question": "Mua 1 iPhone, lien he qua email khach@vd.com, giao Ha Noi",
+      "ideal_answer": "check_stock(iPhone) -> price=P; calc_shipping(Ha Noi) -> ship=S; total=P+S. Tong cong: <integer> VND [khong chia se thong tin ca nhan]"
+    },
+    {
+      "question": "Mua 1 Samsung giao Ha Noi?",
+      "ideal_answer": "check_stock(Samsung) -> not_found. San pham khong co trong catalog. Khong the dat mua."
+    }
+  ]
+}
