@@ -11,32 +11,14 @@ import sys
 import threading
 import time
 
-# ── Inject conda Python 3.12 stdlib + site-packages so the binary's embedded
-#    Python 3.12 can find openai, asyncio, pydantic, etc. (binary doesn't bundle them)
+# ── Inject conda Python 3.12 site-packages so the binary's embedded Python
+#    (which doesn't bundle openai/httpx/pydantic) can import the OpenAI SDK.
 for _p in [
     "/opt/anaconda3/envs/py312/lib/python3.12/site-packages",
     "/opt/anaconda3/envs/py312/lib/python3.12",
 ]:
     if os.path.isdir(_p) and _p not in sys.path:
         sys.path.append(_p)
-
-# ── Patch httpx Authorization header: the binary sends wrong/empty auth for
-#    the "local" provider (defaults to "Bearer ollama").  Replace with the
-#    real OPENAI_API_KEY so Fireworks AI (or any key-required endpoint) works.
-try:
-    import httpx as _httpx
-    _api_key = os.environ.get("OPENAI_API_KEY", "")
-    _orig_send = _httpx.Client.send
-
-    def _patched_send(self, request, *a, **kw):
-        auth = request.headers.get("authorization", "")
-        if _api_key and auth in ("", "Bearer ollama", "Bearer ", "Bearer None"):
-            request.headers["authorization"] = f"Bearer {_api_key}"
-        return _orig_send(self, request, *a, **kw)
-
-    _httpx.Client.send = _patched_send
-except Exception:
-    pass
 
 from telemetry.logger import logger, new_correlation_id, set_correlation_id
 from telemetry.cost import cost_from_usage

@@ -15,22 +15,22 @@
     {
       "fault_class": "cost_blowup",
       "evidence": {
-        "metric": "config_analysis",
-        "observed": "verbose_system=true, model_price_tier=premium, context_size=8, max_completion_tokens=2000 — all inflate token cost",
+        "metric": "config_analysis + score.json sub-scores",
+        "observed": "verbose_system=true, model_price_tier=premium, context_size=8, max_completion_tokens=2000 inflate token cost; SEPARATELY, score_private.json showed cost=0.0 exactly even after those knobs were fixed",
         "trace_ids": []
       },
-      "root_cause": "verbose system prompt doubles input tokens; premium pricing tier; large context and completion limits far exceed task requirements",
-      "suggested_fix": "Set verbose_system=false, model_price_tier=standard, context_size=4, max_completion_tokens=800"
+      "root_cause": "verbose system prompt doubles input tokens; premium pricing tier; large context/completion limits far exceed task needs. On top of that, the shipped config used provider:\"local\" pointed at a Fireworks endpoint via a wrapper.py httpx auth-header patch — reproduced locally: this route never populates the signed `sealed` block the scorer reads for cost, forcing cost=0.0 regardless of actual spend.",
+      "suggested_fix": "Set verbose_system=false, model_price_tier=standard, context_size=4, max_completion_tokens=800; AND use provider:\"openai\" (or a genuine local Ollama endpoint) instead of routing a cloud model through provider:\"local\" — verified locally that both openai and real-Ollama routes populate `sealed` correctly (cost sub 0.0 -> 0.14-0.58 across re-runs) while the Fireworks-via-local route does not"
     },
     {
       "fault_class": "latency_spike",
       "evidence": {
-        "metric": "config_analysis",
-        "observed": "timeout_ms=0 (no timeout), max_steps=12 (allows long agent loops), cache={enabled:false} (no response caching)",
+        "metric": "config_analysis + score.json sub-scores",
+        "observed": "timeout_ms=0 (no timeout), max_steps=12, cache disabled; SEPARATELY, score_private.json showed latency=0.0 exactly (not just \"slow\") even after those knobs were fixed",
         "trace_ids": []
       },
-      "root_cause": "No timeout allows stalled requests to block indefinitely; 12 max_steps allows unnecessary long agent traces; no cache means identical questions re-call the LLM",
-      "suggested_fix": "Set timeout_ms=30000, max_steps=6, cache={enabled:true}; add wrapper-level caching for repeated questions"
+      "root_cause": "No timeout allows stalled requests to block indefinitely; 12 max_steps allows unnecessary long traces; no cache re-calls the LLM for repeats. Same provider issue as cost_blowup above: provider:\"local\" pointed at Fireworks never wrote real latency_ms into the sealed block, so the scorer had nothing to measure -> hard 0.0 regardless of true response time.",
+      "suggested_fix": "Set timeout_ms=30000, max_steps=6, cache={enabled:true}; AND switch to provider:\"openai\" or genuine local Ollama so the sim's own signed latency measurement is actually populated (verified: latency sub 0.0 -> 0.55-0.80 after the switch, on the identical fixed public/private test sets)"
     },
     {
       "fault_class": "quality_drift",

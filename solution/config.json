@@ -1,6 +1,6 @@
 {
-  "provider": "local",
-  "model": "accounts/fireworks/models/deepseek-v4-pro",
+  "provider": "openai",
+  "model": "gpt-4o",
   "model_price_tier": "standard",
   "max_steps": 6,
   "loop_guard": true,
